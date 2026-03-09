@@ -1,0 +1,121 @@
+#############################################################
+# FILE : ex9.py
+# WRITER : Karin Malka
+# EXERCISE : intro2cs2 ex 2024
+# DESCRIPTION: Object Oriented Programming (OOP)
+# Classes: Car, Board, Game
+#############################################################
+
+import sys
+from helper import load_json
+from board import Board
+from car import Car
+class Game:
+    """
+
+    This class manages the Rush Hour game. It uses a Board object to represent
+    the game board and handles the main game loop, including getting input
+    from the user, updating the board, and checking for win conditions.
+
+    Add a class description here.
+    Write briefly about the purpose of the class.
+    """
+
+    def __init__(self, board: Board) -> None:
+        """
+        Initialize a new Game object.
+        :param board: An object of type board
+        """
+        self.board = board
+        # You may assume board follows the API
+        # implement your code and erase the "pass"
+
+
+    def __single_turn(self):
+        """
+        Note - this function is here to guide you and it is *not mandatory*
+        to implement it.
+
+        The function runs one round of the game :
+            1. Get user's input of: what color car to move, and what
+                direction to move it.
+            2. Check if the input is valid.
+            3. Try moving car according to user's input.
+
+        Before and after every stage of a turn, you may print additional
+        information for the user, e.g., printing the board. In particular,
+        you may support additional features, (e.g., hints) as long as they
+        don't interfere with the API.
+        """
+        # implement your code and erase the "pass"
+        user_input = input("color, direction")
+        if user_input == "!":
+            return False
+        if self.board.possible_moves() is None:
+            return False
+        if len(user_input) != 3 or user_input[1] != ",":
+            print("invalid input")
+            return True
+        car_color, move_key = user_input.split(",")
+
+        if (move_key in ["r", "l", "u", "d"]
+                and car_color in ["Y", "B", "O", "W", "G", "R"]
+                and self.board.move_car(car_color, move_key)):
+
+            print(board)
+            return True
+        else:
+            print("invalid move")
+            return True
+
+
+
+    def play(self) -> None:
+        """
+        The main driver of the Game. Manages the game until completion.
+        :return: None
+        """
+        # implement your code and erase the "pass"
+        print(self.board)
+        while True:
+            possible_turn = self.__single_turn()
+            if not possible_turn:
+
+                print("Game Over")
+                break
+            if (self.board.target_location() == (3, 7) and
+                    self.board.cell_content((3, 7)) is not None):
+                print("you win")
+                break
+            if not self.board.possible_moves():
+                break
+
+        return None
+
+
+if __name__ == "__main__":
+    # Your code here
+    # All access to files, non API constructors, and such must be in this
+    # section, or in functions called from this section.
+    # implement your code and erase the "pass"
+    board = Board()
+    file_name = sys.argv[0]
+    helper_1 = sys.argv[1]
+    car_dict = load_json(helper_1)
+    cars = []
+    for name in car_dict.keys():
+        if name not in ["Y", "B", "O", "W", "G", "R"]:
+            print('a')
+            continue
+        if car_dict[name][0] < 2 or car_dict[name][0] > 4:
+            print('b')
+            continue
+        if car_dict[name][2] != 0 and car_dict[name][2] != 1:
+            print('c')
+            continue
+        car1 = Car(name, car_dict[name][0], (car_dict[name][1][0], car_dict[
+            name][1][1]), car_dict[name][2])
+        board.add_car(car1)
+        print(board)
+    game = Game(board)
+    game.play()
