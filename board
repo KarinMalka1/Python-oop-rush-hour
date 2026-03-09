@@ -1,0 +1,435 @@
+#############################################################
+# FILE : ex9.py
+# WRITER : Karin Malka
+# EXERCISE : intro2cs2 ex 2024
+# DESCRIPTION: Object Oriented Programming (OOP)
+# Classes: Car, Board, Game
+#############################################################
+
+
+
+from typing import Tuple, List, Optional
+from car import Car
+
+Coordinates = Tuple[int, int]
+Empty = "_"
+Len_board = 7
+class Board:
+    """
+    This class represents the game board for the Rush Hour game. It keeps track
+    of the positions of all cars and the empty spaces. It provides methods to
+    add cars, move cars, and check the status of the board.
+
+    Add a class description here.
+    Write briefly about the purpose of the class.
+
+    """
+
+    def __init__(self) -> None:
+        """
+        A constructor for a Board object.
+        """
+        self.board = [["_" for row in range(Len_board)] for col in range(Len_board)]
+        self.board[3].append("E")
+        # Note that this function is required in your Board implementation.
+        # implement your code and erase the "pass"
+        self.cars = {}
+
+    def __str__(self) -> str:
+        """
+        This function is called when a board object is to be printed.
+        :return: A string representing the current status of the board.
+        """
+        # The game may assume this function returns a reasonable representation
+        # of the board for printing, but may not assume details about it.
+        # implement your code and erase the "pass"
+        print_of_board = ""
+        for row in range(Len_board):
+            for col in range(Len_board):
+                print_of_board += self.board[row][col]
+                print_of_board += " "
+                if row == 3 and col == 6:
+                    print_of_board += "E"
+            if row != 3:
+                print_of_board += "*"
+            print_of_board += "\n"
+
+        return print_of_board
+
+
+    def cell_list(self) -> List[Coordinates]:
+        """
+        This function returns the coordinates of cells in this board.
+        :return: list of coordinates.
+        """
+        # In this board, returns a list containing the cells in the square
+        # from (0,0) to (6,6) and the target cell (3,7)
+        # implement your code and erase the "pass"
+        list_coordinates = []
+        for row in range(len(self.board)):
+            for col in range(len(self.board[0])):
+                list_coordinates.append((row, col))
+        list_coordinates.append((3, 7))
+        return list_coordinates
+
+    def possible_moves(self) -> List[Tuple[str, str, str]]:
+        """ 
+        This function returns the legal moves of all cars in this board.
+        :return: list of tuples of the form (name, move_key, description)
+                 representing legal moves. The description should briefly
+                 explain what is the movement represented by move_key.
+        """
+        # From the provided example car_config.json file, the return value could be
+        # [('O','d',"description"), ('R','r',"description"), ('O','u',"description")]
+        # implement your code and erase the "pass"
+        list_possible_mov = []
+
+        for name, car in self.cars.items():
+            move_keys = car.possible_moves().keys()
+            for move in move_keys:
+                description = car.possible_moves()[move]
+                cell = car.movement_requirements(move)[0]
+                if cell in self.cell_list() and self.board[cell[0]][cell[1]] == Empty:
+                    list_possible_mov.append((name, move, description))
+        return list_possible_mov
+
+
+    def target_location(self) -> Coordinates:
+        """
+        This function returns the coordinates of the location that should be 
+        filled for victory.
+        :return: (row, col) of the goal location.
+        """
+        return (3, 7)
+        # implement your code and erase the "pass"
+
+
+    def cell_content(self, coordinates: Coordinates) -> Optional[str]:
+        """
+        Checks if the given coordinates are empty.
+        :param coordinates: tuple of (row, col) of the coordinates to check.
+        :return: The name of the car in "coordinates", None if it's empty.
+        """
+        # implement your code and erase the "pass"
+        coordinates = list(coordinates)
+        if (self.board[coordinates[0]][coordinates[1]] == Empty
+                or (coordinates == [3, 7] and self.board[3][7] == 'E')):
+            return None
+        else:
+            return self.board[coordinates[0]][coordinates[1]]
+
+    def add_car(self, car: Car) -> bool:
+        """
+        Adds a car to the game.
+        :param car: car object to add.
+        :return: True upon success, False if failed.
+        """
+        # Remember to consider all the reasons adding a car can fail.
+        # You may assume the car is a legal car object following the API.
+        # implement your code and erase the "pass"
+
+        for car_name in self.cars.keys():
+            if car_name == car.get_name():
+                return False
+        list_coordinates = self.cell_list()
+        # Check if all car coordinates are within the bounds of the board
+        for cord in car.car_coordinates():
+            if cord not in list_coordinates:
+                return False
+
+        # Check if all car coordinates are empty on the board
+        for coord in car.car_coordinates():
+            if self.board[coord[0]][coord[1]] != '_':
+                return False
+
+        for coord in car.car_coordinates():
+            self.board[coord[0]][coord[1]] = car.get_name()
+        self.cars[car.get_name()] = car
+        return True
+
+
+    def move_car(self, name: str, move_key: str) -> bool:
+        """
+        Moves car one step in a given direction.
+        :param name: name of the car to move.
+        :param move_key: the key of the required move.
+        :return: True upon success, False otherwise.
+        """
+        # implement your code and erase the "pass"
+        if name in self.cars.keys():
+            car = self.cars[name]
+            list_possible = car.possible_moves().keys()
+            if move_key in list_possible:
+                list_cell_locations = car.movement_requirements(move_key)
+                for location in list_cell_locations:
+                    if (location in self.cell_list()
+                            and (self.board[location[0]][location[1]] ==
+                                 Empty or self.board[location[0]][location[1]] == 'E')):
+                        for cord in car.car_coordinates():
+                            self.board[cord[0]][cord[1]] = Empty
+
+                        if car.move(move_key):
+                            for cord in car.car_coordinates():
+                                self.board[cord[0]][cord[1]] = car.get_name()
+                        return True
+        return False
+
+
+#############################################################
+# FILE : ex9.py
+# WRITER : Karin Malka , karin.malka , 214310740
+# EXERCISE : intro2cs2 ex 2024
+# DESCRIPTION: Object Oriented Programming (OOP)
+# Classes: Car, Board, Game
+#############################################################
+
+from typing import Tuple, List, Dict
+
+Coordinates = Tuple[int, int]
+
+class Car:
+    """
+    This class represents a car in the Rush Hour game. It keeps track of the car's
+    name, length, position on the board, and orientation (vertical or horizontal).
+    It provides methods to calculate its current coordinates, possible moves,
+    movement requirements, and to actually move the car on the board.
+
+    Add a class description here.
+    Write briefly about the purpose of the class.
+    """
+
+
+    def __init__(self, name: str, length: int, location: Coordinates,
+                 orientation: int) -> None:
+        """
+        A constructor for a Car object.
+        :param name: A string representing the car's name.
+        :param length: A positive int representing the car's length.
+        :param location: A tuple representing the car's head location (row,col).
+        :param orientation: One of either 0 (VERTICAL) or 1 (HORIZONTAL).
+        """
+        self.name = name
+        self.length = length
+        self.location = list(location)
+        self.orientation = orientation
+
+        # Note that this function is required in your Car implementation.
+        # implement your code and erase the "pass"
+
+    def car_coordinates(self) -> List[Coordinates]:
+        """
+        :return: A list of coordinates the car is in.
+        """
+        cars_coordinates = []
+        cars_coordinates.append(tuple(self.location))
+        if self.orientation == 1:
+            for row in range(1, self.length):
+                cars_coordinates.append((self.location[0], self.location[1] + row))
+        elif self.orientation == 0:
+            for col in range(1, self.length):
+                cars_coordinates.append((col + self.location[0],
+                                         self.location[1]))
+        # implement your code and erase the "pass"
+        return cars_coordinates
+
+    def possible_moves(self) -> Dict[str, str]:
+        """
+        :return: A dictionary of strings describing possible movements 
+                 permitted by this car.
+        """
+        # For this car type, keys are from 'udrl'
+        # The keys for vertical cars are 'u' and 'd'.
+        # The keys for horizontal cars are 'l' and 'r'.
+        # You may choose appropriate strings to describe each movements.
+        # For example: a car that supports the commands 'f', 'd', 'a' may return
+        # the following dictionary:
+        # {'f': "cause the car to fly and reach the Moon",
+        #  'd': "cause the car to dig and reach the core of Earth",
+        #  'a': "another unknown action"}
+        #
+        # implement your code and erase the "pass"
+        if self.orientation == 0:
+            return {'u': "cause the car go up",
+                    'd': "cause the car go down"}
+        elif self.orientation == 1:
+            return {'l': "cause the car go left",
+                    'r': "cause the car go right"}
+
+
+    def movement_requirements(self, move_key: str) -> List[Coordinates]:
+        """ 
+        :param move_key: A string representing the key of the required move.
+        :return: A list of cell locations which must be empty in order for 
+                 this move to be legal.
+        """
+        # For example, a car in locations [(1,2),(2,2)] requires [(3,2)] to
+        # be empty in order to move down (with a key 'd').
+        # implement your code and erase the "pass"
+        list_cell_locations = []
+        if move_key == 'u':
+            list_cell_locations.append((self.location[0]-1, self.location[1]))
+        elif move_key == 'd':
+            list_cell_locations.append((self.location[0]+self.length, self.location[
+                1]))
+        elif move_key == 'l':
+            list_cell_locations.append((self.location[0], self.location[1]-1))
+        elif move_key == 'r':
+            list_cell_locations.append((self.location[0], self.location[
+                1]+self.length))
+        return list_cell_locations
+
+    def move(self, move_key: str) -> bool:
+        """ 
+        This function moves the car.
+        :param move_key: A string representing the key of the required move.
+        :return: True upon success, False otherwise
+        """
+        # implement your code and erase the "pass"
+        if self.orientation == 0:
+            if move_key == 'u':
+                self.location[0] = self.location[0] - 1
+                return True
+            if move_key == 'd':
+                self.location[0] = self.location[0] + 1
+                return True
+
+        if self.orientation == 1:
+            if move_key == 'l':
+                self.location[1] = self.location[1] - 1
+                return True
+            elif move_key == 'r':
+                self.location[1] = self.location[1] + 1
+                return True
+
+        return False
+
+    def get_name(self) -> str:
+        """
+        :return: The name of this car.
+        """
+        return self.name
+        # implement your code and erase the "pass"
+
+
+
+#############################################################
+# FILE : ex9.py
+# WRITER : Karin Malka , karin.malka , 214310740
+# EXERCISE : intro2cs2 ex 2024
+# DESCRIPTION: Object Oriented Programming (OOP)
+# Classes: Car, Board, Game
+#############################################################
+
+import sys
+from helper import load_json
+from board import Board
+from car import Car
+class Game:
+    """
+
+    This class manages the Rush Hour game. It uses a Board object to represent
+    the game board and handles the main game loop, including getting input
+    from the user, updating the board, and checking for win conditions.
+
+    Add a class description here.
+    Write briefly about the purpose of the class.
+    """
+
+    def __init__(self, board: Board) -> None:
+        """
+        Initialize a new Game object.
+        :param board: An object of type board
+        """
+        self.board = board
+        # You may assume board follows the API
+        # implement your code and erase the "pass"
+
+
+    def __single_turn(self):
+        """
+        Note - this function is here to guide you and it is *not mandatory*
+        to implement it.
+
+        The function runs one round of the game :
+            1. Get user's input of: what color car to move, and what
+                direction to move it.
+            2. Check if the input is valid.
+            3. Try moving car according to user's input.
+
+        Before and after every stage of a turn, you may print additional
+        information for the user, e.g., printing the board. In particular,
+        you may support additional features, (e.g., hints) as long as they
+        don't interfere with the API.
+        """
+        # implement your code and erase the "pass"
+        user_input = input("color, direction")
+        if user_input == "!":
+            return False
+        if self.board.possible_moves() is None:
+            return False
+        if len(user_input) != 3 or user_input[1] != ",":
+            print("invalid input")
+            return True
+        car_color, move_key = user_input.split(",")
+
+        if (move_key in ["r", "l", "u", "d"]
+                and car_color in ["Y", "B", "O", "W", "G", "R"]
+                and self.board.move_car(car_color, move_key)):
+
+            print(board)
+            return True
+        else:
+            print("invalid move")
+            return True
+
+
+
+    def play(self) -> None:
+        """
+        The main driver of the Game. Manages the game until completion.
+        :return: None
+        """
+        # implement your code and erase the "pass"
+        print(self.board)
+        while True:
+            possible_turn = self.__single_turn()
+            if not possible_turn:
+
+                print("Game Over")
+                break
+            if (self.board.target_location() == (3, 7) and
+                    self.board.cell_content((3, 7)) is not None):
+                print("you win")
+                break
+            if not self.board.possible_moves():
+                break
+
+        return None
+
+
+if __name__ == "__main__":
+    # Your code here
+    # All access to files, non API constructors, and such must be in this
+    # section, or in functions called from this section.
+    # implement your code and erase the "pass"
+    board = Board()
+    file_name = sys.argv[0]
+    helper_1 = sys.argv[1]
+    car_dict = load_json(helper_1)
+    cars = []
+    for name in car_dict.keys():
+        if name not in ["Y", "B", "O", "W", "G", "R"]:
+            print('a')
+            continue
+        if car_dict[name][0] < 2 or car_dict[name][0] > 4:
+            print('b')
+            continue
+        if car_dict[name][2] != 0 and car_dict[name][2] != 1:
+            print('c')
+            continue
+        car1 = Car(name, car_dict[name][0], (car_dict[name][1][0], car_dict[
+            name][1][1]), car_dict[name][2])
+        board.add_car(car1)
+        print(board)
+    game = Game(board)
+    game.play()
